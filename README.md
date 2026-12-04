@@ -30,6 +30,7 @@ Here is the link to [use it](https://discord.com/oauth2/authorize?client_id=1573
 ### Other
 -`presentation`: An embed about some cool infos of the bot
 -`ban_log`: Shows the log of all users banned.
+-`embed_ticket`: An admin command to start the ticket system
 
 > [!WARNING]
 > The command using banlog is been reset each time the bot crash.
