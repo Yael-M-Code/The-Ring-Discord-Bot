@@ -8,6 +8,7 @@ bot = discord.Bot(intents=discord.Intents.all())
 token = os.getenv("TOKEN")
 banlog = {}
 
+
 # Command Part
 
 @bot.slash_command(name ="presentation", description="Present who I am and what's my purpose")
@@ -200,25 +201,22 @@ async def user(ctx):
 
 
 # Event Part
-#@bot.event
+@bot.event
 
-#async def on_member_join(member):
-#    welcomeRoom = member.guild.system_channel
-#    embed = discord.Embed(title="A plane just land 🛩️", description="You saw that, an embed !", color=discord.Color.blurple())
-#    embed.add_field(value=f"Welcome here {member.mention}, here is some information about your invitation:...")
-#    used = invite
-#    embed.add_field(name="You come from", value=f"https://discord.gg/"+{discord.used.code}, inline=True)
-#    embed.add_field(name="Link made by", value=f"{discord.used(inviter)}, thank you!", inline=True)
-#    embed.add_field(name="That have ", value=f"{discord.used(uses)} invites on this server!", inline=True)
-#
-#   embed.set_thumbnail(url=member.display_avatar.url)
-#    await welcomeRoom.send(embed=embed)
+async def on_member_join(member):
+    welcomeRoom = member.guild.system_channel
+    embed = discord.Embed(title="A plane just land 🛩️", description="You saw that, an embed !", color=discord.Color.blurple())
+    embed.add_field(value=f"Welcome here {member.mention}, thank you for coming to {member.guild}")
+
+    embed.set_thumbnail(url=member.display_avatar.url)
+    await welcomeRoom.send(embed=embed)
 
 @bot.event
 async def on_ready():
     ping = round(bot.latency * 1000)
     channel = bot.get_channel(1573272525234774126)
     await channel.send(f"I'm __*ready*__ and __*online*__ with a latence of **{ping} ms** ")
+
 
 greetings = {"hi", "hii", "hai", "haii", "hello", "helloo", "hey", "heyy"}
 how_are_you = {"how are you", "how are u", "how r u", "how u", "how r you"}

@@ -1,3 +1,4 @@
+![Banner of the discord bot The Ring, we can see a semi dark gray at background, a pretty big text that take all the middle if the picture ("The Ring") and at the center a Ring](Picture/LogoBanneer.png)
 # The Ring Discord bot
 
 This is a small Discord bot using Python and Pycord library. The purpose of this project was to improve my python, it provides essentials moderation / informations commands
