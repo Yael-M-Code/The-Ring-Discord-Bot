@@ -37,7 +37,7 @@ Here is the link to [use it](https://discord.com/oauth2/authorize?client_id=1573
 > The command using banlog is been reset each time the bot crash.
 
 > [!NOTE]
-> The bot isn't host because I wait my HackClub verification in order to acces HackClub Nest
+> The bot isn't host because I wait my HackClub verification in order to acces HackClub Nest. Or spend my point on a raspberry pi hihihi
 
 If you want to try it yourself: install library from `requirements.txt`, after that run your main.py with python3 main.py (the bot should work like that locally) 
 
