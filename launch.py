@@ -1,20 +1,28 @@
-# made with AI
-
+import signal
 import subprocess
 import sys
 import time
 
-# Starts the bot script and keeps it running while this launcher stays open
-process = subprocess.Popen([sys.executable, "main.py"])
+scripts = {
+    "command": subprocess.Popen([sys.executable, "-u", "command.py"]),
+    "event": subprocess.Popen([sys.executable, "-u", "event.py"]),
+}
 
 try:
-    # Auto-restarts bot.py if it crashes, until you press Ctrl+C to stop the launcher
     while True:
-        return_code = process.wait()
-        print(f"Bot: 🟠 I exited with code {return_code}. Restarting in 5 seconds...")
-        time.sleep(5)
-        process = subprocess.Popen([sys.executable, "main.py"])
+        for name, proc in list(scripts.items()):
+            code = proc.poll()
+            if code == 0:
+                print(f"Bot: 🔵 {name}.py finished cleanly (code 0). Not restarting.")
+                scripts.pop(name)
+            elif code is not None:
+                print(f"Bot: 🟠 I exited ({name}.py) with code {code}. Restarting in 5 seconds...")
+                time.sleep(5)
+                scripts[name] = subprocess.Popen([sys.executable, "-u", f"{name}.py"])
+        time.sleep(2)
 except KeyboardInterrupt:
     print("   Bot: 🔴 You wanna stop? Baiiii...")
-    process.terminate()
-    process.wait()
+    for proc in scripts.values():
+        proc.send_signal(signal.SIGINT)
+    for proc in scripts.values():
+        proc.wait()
