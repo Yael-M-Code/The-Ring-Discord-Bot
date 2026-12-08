@@ -206,7 +206,7 @@ async def user(ctx):
 async def on_member_join(member):
     welcomeRoom = member.guild.system_channel
     embed = discord.Embed(title="A plane just land 🛩️", description="You saw that, an embed !", color=discord.Color.blurple())
-    embed.add_field(value=f"Welcome here {member.mention}, thank you for coming to {member.guild}")
+    embed.add_field(name="Welcommeee", value=f"Welcome here {member.mention}, thank you for coming to {member.guild}")
 
     embed.set_thumbnail(url=member.display_avatar.url)
     await welcomeRoom.send(embed=embed)
