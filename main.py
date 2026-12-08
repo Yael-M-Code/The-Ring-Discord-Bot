@@ -2,6 +2,7 @@ import discord
 import os
 from dotenv import load_dotenv
 from datetime import timedelta
+from discord.ext import commands
 
 load_dotenv("token.env")
 bot = discord.Bot(intents=discord.Intents.all())
@@ -26,7 +27,8 @@ async def ban_log(ctx):
 
 
 moderation = bot.create_group("moderation", "All commands to moderate your server")
-@moderation.command(name="ban", description="Ban a member, THIS ACTION IS IMPORTANT")
+@moderation.command(name="ban", description="Ban a member, THIS ACTION IS IMPORTANT", default_member_permissions=discord.Permissions(ban_members=True))
+@commands.has_permissions(ban_members=True)
 @discord.option("member", discord.Member, description="The person who will be banned", required=True)
 @discord.option("reason", str, description="Explain why you want to ban this user", default="No reason given")
 @discord.default_permissions(ban_members=True)
@@ -41,7 +43,8 @@ async def ban(ctx, member: discord.Member, reason: str):
     }
 
 
-@moderation.command(name="unban", description="Unban a member")
+@moderation.command(name="unban", description="Unban a member", default_member_permissions=discord.Permissions(ban_members=True))
+@commands.has_permissions(ban_members=True)
 @discord.option("member_id", str, description="The id of the account that need to be UNBAN", required=True,)
 @discord.option("reason", str, description="Why you want to UNBAN?", default="No reason given")
 @discord.default_permissions(ban_members=True) 
@@ -56,7 +59,8 @@ async def unban(ctx, member_id: str, reason: str):
     except discord.NotFound:
         await ctx.respond("❌ This user is not banned.")
 
-@moderation.command(name="kick", description="kick the member out of the server")
+@moderation.command(name="kick", description="kick the member out of the server", default_member_permissions=discord.Permissions(kick_members=True))
+@commands.has_permissions(kick_members=True)
 @discord.option("member", discord.Member, description="id of the member you want to kick", required=True)
 @discord.option("reason", str, description="why you want to kick him?", default="No reason given")
 @discord.default_permissions(kick_members=True)  
@@ -65,7 +69,8 @@ async def kick(ctx, member: discord.Member, reason: str):
     await member.kick(reason=reason)
     await ctx.respond(f"✅ All good, **{member}** has been kicked out by *{ctx.author.name}* because: *{reason}*")
 
-@moderation.command(name="mute", description="mute someone in the chat")
+@moderation.command(name="mute", description="mute someone in the chat", default_member_permissions=discord.Permissions(mute_members=True))
+@commands.has_permissions(mute_members=True)
 @discord.option("member", discord.Member, description="choose the member you want to mute", required=True)
 @discord.option("time", int, description="what will be the duration of the mute (IN MINUTES)", required=True)
 @discord.option("reason", str, description="why do you want to mute this member", default="No reason given")
@@ -75,7 +80,8 @@ async def mute(ctx, member: discord.Member, time: int, reason: str):
     await member.timeout_for(timedelta(minutes=time), reason=reason)
     await ctx.respond(f"✅ All good, <@{member.id}> has been muted by *{ctx.author.name}* for **{time} minutes**, because: *{reason}*")
 
-@moderation.command(name="unmute", description="unmute someone in the chat")
+@moderation.command(name="unmute", description="unmute someone in the chat", default_member_permissions=discord.Permissions(mute_members=True))
+@commands.has_permissions(mute_members=True)
 @discord.option("member", discord.Member, description="choose the number you want to unmute", required=True)
 @discord.option("reason", str, description="why do you want to unmute this member", default="No reason given")
 @discord.default_permissions(moderate_members=True)
@@ -84,7 +90,8 @@ async def unmute(ctx, member: discord.Member, reason: str):
     await member.remove_timeout()
     await ctx.respond(f"✅ All good, <@{member.id}> has been unmuted by *{ctx.author.name}*, because: *{reason}*")
 
-@moderation.command(name="delete", description="delete x number of messages the actual channel")
+@moderation.command(name="delete", description="delete x number of messages the actual channel", default_member_permissions=discord.Permissions(manage_messages=True))
+@commands.has_permissions(manage_messages=True)
 @discord.option("number", int, description="how many messages you want to delete")
 @discord.default_permissions(manage_messages=True)
 async def delete(ctx, number: int):
@@ -215,6 +222,7 @@ async def on_member_join(member):
 async def on_ready():
     ping = round(bot.latency * 1000)
     channel = bot.get_channel(1573272525234774126)
+    print(f"Bot: 🟢 I'm ready and online with a latence of {ping} ms ")
     await channel.send(f"I'm __*ready*__ and __*online*__ with a latence of **{ping} ms** ")
 
 
