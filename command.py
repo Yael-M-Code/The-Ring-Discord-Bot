@@ -12,6 +12,8 @@ banlog = {}
 
 # Command Part
 
+
+# Rewrite this with sql !
 @bot.slash_command(name ="presentation", description="Present who I am and what's my purpose")
 async def presentation(ctx):
     embed = discord.Embed(title="This is my own presentation 🎤!", color=discord.Color.orange())
@@ -25,6 +27,10 @@ async def presentation(ctx):
 async def ban_log(ctx):
     await ctx.respond(banlog)
 
+@bot.slash_command(name="controverse", description="A small, funny, question that need to be solved")
+async def controverse(ctx):
+     await ctx.respond("Should I rewrite the bot in Rust ?")
+     await ctx.respond("Your respond isn't saved, wait for SQL db in order to save this question")
 
 moderation = bot.create_group("moderation", "All commands to moderate your server")
 @moderation.command(name="ban", description="Ban a member, THIS ACTION IS IMPORTANT", default_member_permissions=discord.Permissions(ban_members=True))

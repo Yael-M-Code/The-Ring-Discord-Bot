@@ -16,7 +16,6 @@ banlog = {}
 async def on_member_join(member):
     embed = discord.Embed(title="A plane just land 🛩️", description="You saw that, an embed !", color=member.color)
     embed.add_field(name="Welcommeee", value=f"Welcome here {member.mention}, thank you for coming to {member.guild}")
-
     embed.set_thumbnail(url=member.display_avatar.url)
     await member.guild.system_channel.send(embed=embed)
 
