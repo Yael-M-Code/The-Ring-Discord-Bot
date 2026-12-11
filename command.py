@@ -3,12 +3,16 @@ import os
 from dotenv import load_dotenv
 from datetime import timedelta
 from discord.ext import commands
+import sqlite3
+
+
 
 load_dotenv("token.env")
 bot = discord.Bot(intents=discord.Intents.all())
 token = os.getenv("TOKEN")
-banlog = {}
-
+conn = sqlite3.connect("database.db")
+cursor = conn.cursor()
+banlog = ""
 
 # Command Part
 
@@ -23,15 +27,36 @@ async def presentation(ctx):
     embed.set_footer(text="If you are reading that, I hope you will pass a great day")
     await ctx.respond(embed=embed)
 
-@bot.slash_command(name="ban_log", description="shows the log of banned people", , default_member_permissions=discord.Permissions(ban_members=True))
-@command.has_permissions(ban_members=True)
+@bot.slash_command(name="ban_log", description="shows the log of banned people", default_member_permissions=discord.Permissions(ban_members=True))
+@commands.has_permissions(ban_members=True)
 async def ban_log(ctx):
-    await ctx.respond(banlog)
+    cursor.execute("SELECT * FROM banLog")
+    rows = cursor.fetchall()
+
+    for row in rows:
+        print(row)
+    
 
 @bot.slash_command(name="controverse", description="A small, funny, question that need to be solved")
 async def controverse(ctx):
-     await ctx.respond("Should I rewrite the bot in Rust ?")
-     await ctx.respond("Your respond isn't saved, wait for SQL db in order to save this question")
+     rust = 0
+     cpp = 0
+     R = "rust"
+     Cpp = "c++"
+     Cppp = "cpp"
+     await ctx.respond(" JUST GIVE THE NAME OF THE LANGUAGE PLS. Should I rewrite the bot in Rust or C++ ?")
+     if ctx.message.content.lower() in R: 
+        rust += 1
+     elif ctx.message.content.lower() in Cpp: 
+        cpp += 1
+     elif ctx.message.content.lower() in Cppp: 
+        cpp += 1
+     
+     cursor.execute(
+     "INSERT INTO controverse (rust, cpp) VALUES (?, ?)",
+     (rust, cpp)
+     )
+
 
 moderation = bot.create_group("moderation", "All commands to moderate your server")
 @moderation.command(name="ban", description="Ban a member, THIS ACTION IS IMPORTANT", default_member_permissions=discord.Permissions(ban_members=True))
@@ -43,12 +68,7 @@ async def ban(ctx, member: discord.Member, reason: str):
     await ctx.respond(f"🔍 I'm trying to ban *{member}* with this id: `{member.id}`...")
     await member.ban(reason=reason)
     await ctx.respond(f"✅ All good, **{member}** is banned by *{ctx.author.name}*, because: {reason}")
-    banlog[member.id] = {
-        "name": str(member),
-        "reason": reason,
-        "moderator": str(ctx.author),
-    }
-
+    
 
 @moderation.command(name="unban", description="Unban a member", default_member_permissions=discord.Permissions(ban_members=True))
 @commands.has_permissions(ban_members=True)
@@ -209,9 +229,54 @@ class TicketButton(discord.ui.View):
         await interaction.response.send_modal(Reason())
 
 @bot.slash_command(name="embed_ticket", description="ADMIN ONLY, ONLY for the ticket room", default_member_permissions=discord.Permissions(administrator=True))
-@command.has_permissions(administrator=True)
+@commands.has_permissions(administrator=True)
 async def user(ctx):
     embed = discord.Embed(title="Create a ticket", color=discord.Color.orange())
     await ctx.respond(view=TicketButton())
+
+
+
+
+
+
+
+
+
+
+@bot.event
+
+async def on_member_join(member):
+    embed = discord.Embed(title="A plane just land 🛩️", description="You saw that, an embed !", color=member.color)
+    embed.add_field(name="Welcommeee", value=f"Welcome here {member.mention}, thank you for coming to {member.guild}")
+    embed.set_thumbnail(url=member.display_avatar.url)
+    await member.guild.system_channel.send(embed=embed)
+
+@bot.event
+async def on_ready():
+    ping = round(bot.latency * 1000)
+    channel = bot.get_channel(1573272525234774126)
+    print(f"Bot: 🟢 I'm ready and online with a latence of {ping} ms ")
+    await channel.send(f"I'm __*ready*__ and __*online*__ with a latence of **{ping} ms** ")
+
+
+greetings = {"hi", "hii", "hai", "haii", "hello", "helloo", "hey", "heyy"}
+how_are_you = {"how are you", "how are u", "how r u", "how u", "how r you"}
+n_words = {"crap", "bloody", "arse", "ass", "shit", "bitch", "bastard", "piss", "bollocks", "fuck", "motherfucker", "cunt", "cock", "dick"}
+
+@bot.event
+async def on_message(message):
+    if message.author.bot:
+        return
+
+    content = message.content.lower().strip(" !?.,")
+    if content in greetings:
+        await message.reply(f"Hi {message.author.mention} 👋")
+    elif content in how_are_you:
+        await message.reply("I'm doing great, thanks for asking! And you?")
+    elif content in n_words:
+        await message.delete()
+        await message.author.send("it seems like you sad a word that you shouldn't said, it's ok for this time but if you continue a moderator will punish you...")
+        await message.reply("This is really bad what you are doing, please stop")
+
 
 bot.run(token)
