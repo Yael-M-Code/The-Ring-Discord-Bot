@@ -37,31 +37,41 @@ async def ban_log(ctx):
     for row in rows:
         print(row)
 
-@bot.slash_command(name="controverse", description="A small, funny, question that need to be solved",)
+cursor.execute(
+    "SELECT COALESCE(SUM(rust), 0), COALESCE(SUM(cpp), 0) FROM controverse"
+)
+rust_total, cpp_total = cursor.fetchone()
+
+@bot.slash_command(name="controverse", description="A small, funny, question that need to be solved")
 async def controverse(ctx):
-  await ctx.respond("_JUST GIVE THE NAME OF THE LANGUAGE PLS_. Should I rewrite the bot in **Rust** or **C++** ?")
+    global rust_total
+    global cpp_total
+    await ctx.respond("_JUST GIVE THE NAME OF THE LANGUAGE PLS_. Should I rewrite the bot in **Rust** or **C++** ?")
+    def check(m):
+        return m.channel == ctx.channel and m.author == ctx.author
 
-  def check(m):
-    return m.channel == ctx.channel and m.author == ctx.author
+    try:
+        reply = await bot.wait_for("message", check=check, timeout=30)
+    except asyncio.TimeoutError:
+        await ctx.followup.send("Too slow!")
+        return
 
-  try:
-    reply = await bot.wait_for("message", check=check, timeout=30)
-  except asyncio.TimeoutError:
-    await ctx.followup.send("Too slow!")
-    return
+    choice = reply.content.strip().lower()
+    if choice == "rust":
+        rust_total += 1
+        added = (1, 0)
+    elif choice in ("c++", "cpp"):
+        cpp_total += 1
+        added = (0, 1)
+    else:
+        await ctx.followup.send("Say Rust or C++!. And re-launch the command")
+        return
 
-  choice = reply.content.strip().lower()
-  rust = 1 if choice == "rust" else 0
-  cpp = 1 if choice in ("c++", "cpp") else 0
-
-  if not (rust or cpp):
-    await ctx.followup.send("Say Rust or C++!")
-    return
-
-  cursor.execute(
-      "INSERT INTO controverse (rust, cpp) VALUES (?, ?)", (rust, cpp)
-  )
-  await ctx.followup.send(f"Saved! **Rust: {rust}**, **C++: {cpp}**")
+    cursor.execute(
+        "INSERT INTO controverse (rust, cpp) VALUES (?, ?)", (added[0], added[1])
+    )
+    conn.commit()
+    await ctx.followup.send(f"Saved! **Rust: {rust_total}**, **C++: {cpp_total}**")
 
 
 
