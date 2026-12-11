@@ -23,7 +23,8 @@ async def presentation(ctx):
     embed.set_footer(text="If you are reading that, I hope you will pass a great day")
     await ctx.respond(embed=embed)
 
-@bot.slash_command(name="ban_log", description="shows the log of banned people")
+@bot.slash_command(name="ban_log", description="shows the log of banned people", , default_member_permissions=discord.Permissions(ban_members=True))
+@command.has_permissions(ban_members=True)
 async def ban_log(ctx):
     await ctx.respond(banlog)
 
@@ -207,7 +208,8 @@ class TicketButton(discord.ui.View):
     async def ticket(self, button, interaction):
         await interaction.response.send_modal(Reason())
 
-@bot.slash_command(name="embed_ticket", description="ADMIN ONLY, ONLY for the ticket room")
+@bot.slash_command(name="embed_ticket", description="ADMIN ONLY, ONLY for the ticket room", default_member_permissions=discord.Permissions(administrator=True))
+@command.has_permissions(administrator=True)
 async def user(ctx):
     embed = discord.Embed(title="Create a ticket", color=discord.Color.orange())
     await ctx.respond(view=TicketButton())
