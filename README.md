@@ -39,7 +39,7 @@ Here is the link to [use it](https://discord.com/oauth2/authorize?client_id=1573
 > [!NOTE]
 > The bot isn't host because I wait my HackClub verification in order to acces HackClub Nest. Or spend my point on a raspberry pi hihihi
 
-If you want to try it yourself: install library from `requirements.txt`, after that run the launch.py with python3 launch.py (the bot should work like that locally) 
+If you want to try it yourself: install library from `requirements.txt`, after that run bot.py with python3 bot.py (the bot should work like that locally) 
 
 For more info I recommend you the doc I'm writing...
 

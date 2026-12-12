@@ -3,6 +3,7 @@ import os
 from dotenv import load_dotenv
 from datetime import timedelta
 from discord.ext import commands
+from discord.ext import pages
 import sqlite3
 import asyncio
 
@@ -30,12 +31,39 @@ async def presentation(ctx):
 
 @bot.slash_command(name="ban_log", description="shows the log of banned people", default_member_permissions=discord.Permissions(ban_members=True))
 @commands.has_permissions(ban_members=True)
-async def ban_log(ctx):
+async def ban_log(ctx: discord.ApplicationContext, per_page: int = 5):
+    await ctx.defer()
     cursor.execute("SELECT * FROM banLog")
     rows = cursor.fetchall()
+    headers = [col[0] for col in cursor.description]
 
+    if not rows:
+        await ctx.respond("No ban log found!")
+        return
+
+    formatted_rows = []
     for row in rows:
-        print(row)
+        entry = "\n".join(f"{col}: {val}" for col, val in zip(headers, row))
+        formatted_rows.append(entry)
+        
+    page_texts = []
+    for i in range(0, len(formatted_rows), per_page):
+        chunk = "\n---\n".join(formatted_rows[i : i + per_page])
+        page_texts.append(f"```\n{chunk}\n```")
+
+    buttons = [
+        pages.PaginatorButton("prev", label="Previous", style=discord.ButtonStyle.secondary),
+        pages.PaginatorButton("page_indicator", style=discord.ButtonStyle.gray, disabled=True),
+        pages.PaginatorButton("next", label="Next", style=discord.ButtonStyle.primary),
+    ]
+
+    paginator = pages.Paginator(
+        pages=page_texts,
+        use_default_buttons=False,
+        custom_buttons=buttons,
+        show_indicator=True,
+    )
+    await paginator.respond(ctx.interaction)
 
 cursor.execute(
     "SELECT COALESCE(SUM(rust), 0), COALESCE(SUM(cpp), 0) FROM controverse"
@@ -74,7 +102,9 @@ async def controverse(ctx):
     await ctx.followup.send(f"Saved! **Rust: {rust_total}**, **C++: {cpp_total}**")
 
 
-
+cursor.execute(
+    "SELECT * FROM banLog"
+)
 moderation = bot.create_group("moderation", "All commands to moderate your server")
 @moderation.command(name="ban", description="Ban a member, THIS ACTION IS IMPORTANT", default_member_permissions=discord.Permissions(ban_members=True))
 @commands.has_permissions(ban_members=True)
@@ -82,8 +112,13 @@ moderation = bot.create_group("moderation", "All commands to moderate your serve
 @discord.option("reason", str, description="Explain why you want to ban this user", default="No reason given")
 @discord.default_permissions(ban_members=True)
 async def ban(ctx, member: discord.Member, reason: str):
+    await ctx.defer()
     await ctx.respond(f"🔍 I'm trying to ban *{member}* with this id: `{member.id}`...")
     await member.ban(reason=reason)
+    cursor.execute(
+        "INSERT INTO banLog (id, name, reason, moderator_name, moderator_id) VALUES (?, ?, ?, ?, ?)", (int(member.id), str(member), str(reason), str(ctx.author.name), int(ctx.author.id))
+    )
+    conn.commit()
     await ctx.respond(f"✅ All good, **{member}** is banned by *{ctx.author.name}*, because: {reason}")
     
 
@@ -209,6 +244,8 @@ async def user(ctx, member: discord.Member):
     embed.set_thumbnail(url=member.display_avatar.url)
     await ctx.respond(embed=embed)
 
+
+#ticket part
 nbTicket = 0
 class CloseTicket0(discord.ui.View):
             def __init__(self):
@@ -258,7 +295,7 @@ async def user(ctx):
 
 
 
-
+#EVENT PART
 
 @bot.event
 
