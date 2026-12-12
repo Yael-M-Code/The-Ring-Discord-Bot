@@ -19,7 +19,6 @@ banlog = ""
 # Command Part
 
 
-# Rewrite this with sql !
 @bot.slash_command(name ="presentation", description="Present who I am and what's my purpose")
 async def presentation(ctx):
     embed = discord.Embed(title="This is my own presentation 🎤!", color=discord.Color.orange())
@@ -65,6 +64,7 @@ async def ban_log(ctx: discord.ApplicationContext, per_page: int = 5):
     )
     await paginator.respond(ctx.interaction)
 
+
 cursor.execute(
     "SELECT COALESCE(SUM(rust), 0), COALESCE(SUM(cpp), 0) FROM controverse"
 )
@@ -101,10 +101,11 @@ async def controverse(ctx):
     conn.commit()
     await ctx.followup.send(f"Saved! **Rust: {rust_total}**, **C++: {cpp_total}**")
 
-
 cursor.execute(
     "SELECT * FROM banLog"
 )
+
+
 moderation = bot.create_group("moderation", "All commands to moderate your server")
 @moderation.command(name="ban", description="Ban a member, THIS ACTION IS IMPORTANT", default_member_permissions=discord.Permissions(ban_members=True))
 @commands.has_permissions(ban_members=True)
@@ -128,10 +129,12 @@ async def ban(ctx, member: discord.Member, reason: str):
 @discord.option("reason", str, description="Why you want to UNBAN?", default="No reason given")
 @discord.default_permissions(ban_members=True) 
 async def unban(ctx, member_id: str, reason: str):
+    await ctx.defer()
     try: 
         user = discord.Object(id=int(member_id))
         await ctx.respond("🔍 Searching the user to unban...")
         await ctx.guild.unban(user, reason=reason)
+        cursor.execute("DELETE FROM banLog WHERE id = ?", (int(member_id),))
         await ctx.respond(f"✅ All good, <@{member_id}> is unban by *{ctx.author.name}*, because: {reason}")
     except ValueError:
         await ctx.respond("❌ This is not a valid ID, it must only contain numbers. You can find the id with /ban_log")
