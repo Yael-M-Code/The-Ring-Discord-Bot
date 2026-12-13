@@ -247,6 +247,16 @@ async def user(ctx, member: discord.Member):
     embed.set_thumbnail(url=member.display_avatar.url)
     await ctx.respond(embed=embed)
 
+class configureButton(discord.ui.View):
+    def __init__(self):
+        super().__init__(timeout=None)
+
+    @discord.ui.button(label="Just a test", style=discord.ButtonStyle.orange, emoji="🪛")
+
+@bot.slash_command(name="configure", description="configure a lot of things about the server")
+async def configure(ctx):
+    embed = discord.Embed(title="⚙️ Configure your server", color=discord.Color.brown)
+    await ctx.respond(view=configureButton()) # REPLACE THAT BY view=NAME OF THE VIEW WITH ALL THE BUTTON
 
 #ticket part
 nbTicket = 0
@@ -281,6 +291,7 @@ class Reason(discord.ui.Modal):
 class TicketButton(discord.ui.View):
     def __init__(self):
         super().__init__(timeout=None)
+
     @discord.ui.button(label="Open a ticket", style=discord.ButtonStyle.green, emoji="🧰")
     async def ticket(self, button, interaction):
         await interaction.response.send_modal(Reason())
@@ -290,7 +301,6 @@ class TicketButton(discord.ui.View):
 async def user(ctx):
     embed = discord.Embed(title="Create a ticket", color=discord.Color.orange())
     await ctx.respond(view=TicketButton())
-
 
 
 
