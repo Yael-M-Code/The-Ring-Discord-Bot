@@ -256,7 +256,12 @@ class configureButton(discord.ui.View):
 @bot.slash_command(name="configure", description="configure a lot of things about the server")
 async def configure(ctx):
     embed = discord.Embed(title="⚙️ Configure your server", color=discord.Color.brown)
-    await ctx.respond(view=configureButton()) # REPLACE THAT BY view=NAME OF THE VIEW WITH ALL THE BUTTON
+    await ctx.respond(view=configureButton()) 
+
+@bot.slash_command(name="bot", description="Display almost all the information you want on the bot")
+async def bot(ctx):
+    embed = discord.Embed(title="🤖 All the informations on the bot", color=discord.Color.black)
+    await ctx.respond(embed=embed)
 
 #ticket part
 nbTicket = 0
