@@ -247,21 +247,31 @@ async def user(ctx, member: discord.Member):
     embed.set_thumbnail(url=member.display_avatar.url)
     await ctx.respond(embed=embed)
 
-class configureButton(discord.ui.View):
-    def __init__(self):
-        super().__init__(timeout=None)
 
-    @discord.ui.button(label="Just a test", style=discord.ButtonStyle.orange, emoji="🪛")
 
-@bot.slash_command(name="configure", description="configure a lot of things about the server")
-async def configure(ctx):
-    embed = discord.Embed(title="⚙️ Configure your server", color=discord.Color.brown)
-    await ctx.respond(view=configureButton()) 
+@info.command(name="bot", description="Display almost all the information you want on the bot")
+async def bots(ctx):
+    global restart
+    global rust_total
+    global cpp_total
+    global nbServer
 
-@bot.slash_command(name="bot", description="Display almost all the information you want on the bot")
-async def bot(ctx):
     embed = discord.Embed(title="🤖 All the informations on the bot", color=discord.Color.black)
     await ctx.respond(embed=embed)
+
+#class configureButton(discord.ui.View):
+#    def __init__(self):
+#        super().__init__(timeout=None)
+#    async def conf(self, interaction):
+#        @discord.ui.button(label="Just a test", style=discord.ButtonStyle.orange, emoji="🪛")
+        
+
+#@bot.slash_command(name="configure", description="configure a lot of things about the server")
+#async def configure(ctx):
+#    embed = discord.Embed(title="⚙️ Configure your server", color=discord.Color.brown)
+#    await ctx.respond(view=configureButton()) 
+
+
 
 #ticket part
 nbTicket = 0
@@ -323,12 +333,30 @@ async def on_member_join(member):
     embed.set_thumbnail(url=member.display_avatar.url)
     await member.guild.system_channel.send(embed=embed)
 
+cursor.execute(
+"SELECT restart FROM stats"
+)
+row = cursor.fetchone()
+restart = row[0] if row and row[0] is not None else 0
+
+cursor.execute(
+"SELECT servers FROM stats"
+)
+row = cursor.fetchone()
+restart = row[0] if row and row[0] is not None else 0
+
+
 @bot.event
 async def on_ready():
-    ping = round(bot.latency * 1000)
-    channel = bot.get_channel(1573272525234774126)
-    print(f"Bot: 🟢 I'm ready and online with a latence of {ping} ms ")
-    await channel.send(f"I'm __*ready*__ and __*online*__ with a latence of **{ping} ms** ")
+  global restart
+  ping = round(bot.latency * 1000)
+  channel = bot.get_channel(1573272525234774126)
+  print(f"Bot: 🟢 I'm ready and online with a latence of {ping} ms ")
+  restart += 1
+  cursor.execute("INSERT INTO stats (restart) VALUES (?)", (restart,))
+  conn.commit()
+  await channel.send(f"This is my **{restart}** __restart__ and..")
+  await channel.send(f"I'm __*ready*__ and __*online*__ with a latence of **{ping}** ms ")
 
 
 greetings = {"hi", "hii", "hai", "haii", "hello", "helloo", "hey", "heyy"}
