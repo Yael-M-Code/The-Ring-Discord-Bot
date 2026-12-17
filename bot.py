@@ -35,21 +35,17 @@ async def ban_log(ctx: discord.ApplicationContext, per_page: int = 5):
     cursor.execute("SELECT * FROM banLog")
     rows = cursor.fetchall()
     headers = [col[0] for col in cursor.description]
-
     if not rows:
         await ctx.respond("No ban log found!")
         return
-
     formatted_rows = []
     for row in rows:
         entry = "\n".join(f"{col}: {val}" for col, val in zip(headers, row))
         formatted_rows.append(entry)
-        
     page_texts = []
     for i in range(0, len(formatted_rows), per_page):
         chunk = "\n---\n".join(formatted_rows[i : i + per_page])
         page_texts.append(f"```\n{chunk}\n```")
-
     buttons = [
         pages.PaginatorButton("prev", label="Previous", style=discord.ButtonStyle.secondary),
         pages.PaginatorButton("page_indicator", style=discord.ButtonStyle.gray, disabled=True),
@@ -255,8 +251,13 @@ async def bots(ctx):
     global rust_total
     global cpp_total
     global nbServer
-
     embed = discord.Embed(title="🤖 All the informations on the bot", color=discord.Color.black)
+    embed.add_field(name="Who wons the controverse ?", value="For context, when you do /controverse: you can choose what language I should go to rewrite the bot. The choice is between Rust or C++. So the result are: {rust_total} for Rust and {cpp_total} for C++, you aren't satisfy ? Do /controverse to add your voice !")
+    embed.add_field(name="Nerd infos")
+    embed.add_field(value="First since my launch I restart more than {restart} times", inline=True)
+    embed.add_field(value="Actually, I'm in {nbServer} server.", inline=True)
+    embed.add_field(value="NEXT STAT", inline=True)
+    embed.set_thumbnail(url=bot.display_avatar.url)
     await ctx.respond(embed=embed)
 
 #class configureButton(discord.ui.View):
@@ -333,30 +334,25 @@ async def on_member_join(member):
     embed.set_thumbnail(url=member.display_avatar.url)
     await member.guild.system_channel.send(embed=embed)
 
-cursor.execute(
-"SELECT restart FROM stats"
-)
-row = cursor.fetchone()
-restart = row[0] if row and row[0] is not None else 0
 
-cursor.execute(
-"SELECT servers FROM stats"
-)
-row = cursor.fetchone()
-restart = row[0] if row and row[0] is not None else 0
 
 
 @bot.event
 async def on_ready():
-  global restart
-  ping = round(bot.latency * 1000)
-  channel = bot.get_channel(1573272525234774126)
-  print(f"Bot: 🟢 I'm ready and online with a latence of {ping} ms ")
-  restart += 1
-  cursor.execute("INSERT INTO stats (restart) VALUES (?)", (restart,))
-  conn.commit()
-  await channel.send(f"This is my **{restart}** __restart__ and..")
-  await channel.send(f"I'm __*ready*__ and __*online*__ with a latence of **{ping}** ms ")
+    cursor.execute("SELECT restart FROM stats")
+    row = cursor.fetchone()
+    restart = row[0] if row and row[0] is not None else 0
+    cursor.execute("SELECT server FROM stats")
+    row = cursor.fetchone()
+    nbServer = row[0] if row and row[0] is not None else 0
+    ping = round(bot.latency * 1000)
+    channel = bot.get_channel(1573272525234774126)
+    print(f"Bot: 🟢 I'm ready and online with a latence of {ping} ms ")
+    restart += 1
+    cursor.execute("UPDATE stats SET restart = ?", (restart,))
+    conn.commit()
+    await channel.send(f"This is my **{restart}** __restart__ and..")
+    await channel.send(f"I'm __*ready*__ and __*online*__ with a latence of **{ping}** ms ")
 
 
 greetings = {"hi", "hii", "hai", "haii", "hello", "helloo", "hey", "heyy"}
