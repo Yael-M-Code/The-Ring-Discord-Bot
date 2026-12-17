@@ -334,18 +334,6 @@ async def on_member_join(member):
     embed.set_thumbnail(url=member.display_avatar.url)
     await member.guild.system_channel.send(embed=embed)
 
-cursor.execute(
-"SELECT restart FROM stats"
-)
-row = cursor.fetchone()
-restart = row[0] if row and row[0] is not None else 0
-
-cursor.execute(
-"SELECT servers FROM stats"
-)
-row = cursor.fetchone()
-restart = row[0] if row and row[0] is not None else 0
-
 
 @bot.event
 async def on_ready():
