@@ -247,17 +247,17 @@ async def user(ctx, member: discord.Member):
 
 @info.command(name="bot", description="Display almost all the information you want on the bot")
 async def bots(ctx):
-    global restart
+			global restart
     global rust_total
     global cpp_total
     global nbServer
     embed = discord.Embed(title="🤖 All the informations on the bot", color=discord.Color.black)
-    embed.add_field(name="Who wons the controverse ?", value="For context, when you do /controverse: you can choose what language I should go to rewrite the bot. The choice is between Rust or C++. So the result are: {rust_total} for Rust and {cpp_total} for C++, you aren't satisfy ? Do /controverse to add your voice !")
-    embed.add_field(name="Nerd infos")
-    embed.add_field(value="First since my launch I restart more than {restart} times", inline=True)
-    embed.add_field(value="Actually, I'm in {nbServer} server.", inline=True)
-    embed.add_field(value="NEXT STAT", inline=True)
-    embed.set_thumbnail(url=bot.display_avatar.url)
+			embed.add_field(name="Who wons the controverse ?", value="For context, when you do /controverse: you can choose what language I should go to rewrite the bot. The choice is between Rust or C++. So the result are: {rust_total} for Rust and {cpp_total} for C++, you aren't satisfy ? Do /controverse to add your voice !")
+			embed.add_field(name="Nerd infos")
+			embed.add_field(value="First since my launch I restart more than {restart} times", inline=True)
+			embed.add_field(value="Actually, I'm in {nbServer} server.", inline=True)
+			embed.add_field(value="NEXT STAT", inline=True)
+			embed.set_thumbnail(url=bot.display_avatar.url)
     await ctx.respond(embed=embed)
 
 #class configureButton(discord.ui.View):
@@ -334,7 +334,17 @@ async def on_member_join(member):
     embed.set_thumbnail(url=member.display_avatar.url)
     await member.guild.system_channel.send(embed=embed)
 
+cursor.execute(
+"SELECT restart FROM stats"
+)
+row = cursor.fetchone()
+restart = row[0] if row and row[0] is not None else 0
 
+cursor.execute(
+"SELECT servers FROM stats"
+)
+row = cursor.fetchone()
+restart = row[0] if row and row[0] is not None else 0
 
 
 @bot.event
