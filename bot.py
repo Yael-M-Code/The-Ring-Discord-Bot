@@ -6,6 +6,7 @@ from discord.ext import commands
 from discord.ext import pages
 import sqlite3
 import asyncio
+from datetime import datetime
 
 
 
@@ -247,18 +248,22 @@ async def user(ctx, member: discord.Member):
 
 @info.command(name="bot", description="Display almost all the information you want on the bot")
 async def bots(ctx):
-			global restart
+    global restart
     global rust_total
     global cpp_total
     global nbServer
-    embed = discord.Embed(title="🤖 All the informations on the bot", color=discord.Color.black)
-			embed.add_field(name="Who wons the controverse ?", value="For context, when you do /controverse: you can choose what language I should go to rewrite the bot. The choice is between Rust or C++. So the result are: {rust_total} for Rust and {cpp_total} for C++, you aren't satisfy ? Do /controverse to add your voice !")
-			embed.add_field(name="Nerd infos")
-			embed.add_field(value="First since my launch I restart more than {restart} times", inline=True)
-			embed.add_field(value="Actually, I'm in {nbServer} server.", inline=True)
-			embed.add_field(value="NEXT STAT", inline=True)
-			embed.set_thumbnail(url=bot.display_avatar.url)
+    embed = discord.Embed(title="🤖 Bot Information & Stats", description="Here is almost all infos you can have on the bot", color=discord.Color.blurple())
+    embed.add_field(
+        name="⚔️ Rewrite Poll: Rust vs. C++",
+        value=("Use `/controverse` to vote on which __language__ the bot should be *rewritten* in.\n" f"• **Rust:** `{rust_total}` votes\n" f"• **C++:** `{cpp_total}` votes\n" "*Not happy with the **__current score__**? Cast your vote with `/controverse`!*"),inline=False)
+    embed.add_field(
+        name="🤓 Nerd Stats",
+        value=(f"• **Restarts** since __launch:__ `{restart}`\n" f"• **Active** *servers:* `{nbServer}`"),inline=True,)
+    embed.add_field(name="📊 Coming Soon", value="• *Next stat will appear here*", inline=True)
+    now_hour = datetime.now().strftime("%H:%M")
+    embed.set_footer(text=f"Live stats • Updated on request from {now_hour}")
     await ctx.respond(embed=embed)
+
 
 #class configureButton(discord.ui.View):
 #    def __init__(self):
@@ -334,9 +339,11 @@ async def on_member_join(member):
     embed.set_thumbnail(url=member.display_avatar.url)
     await member.guild.system_channel.send(embed=embed)
 
-
+restart = 0
+nbServer = 0
 @bot.event
 async def on_ready():
+    global restart
     cursor.execute("SELECT restart FROM stats")
     row = cursor.fetchone()
     restart = row[0] if row and row[0] is not None else 0
