@@ -7,6 +7,7 @@ from discord.ext import pages
 import sqlite3
 import asyncio
 from datetime import datetime
+import aiohttp
 
 
 
@@ -252,14 +253,18 @@ async def bots(ctx):
     global rust_total
     global cpp_total
     global nbServer
+    global ping
+    global botAvatar
     embed = discord.Embed(title="🤖 Bot Information & Stats", description="Here is almost all infos you can have on the bot", color=discord.Color.blurple())
     embed.add_field(
         name="⚔️ Rewrite Poll: Rust vs. C++",
         value=("Use `/controverse` to vote on which __language__ the bot should be *rewritten* in.\n" f"• **Rust:** `{rust_total}` votes\n" f"• **C++:** `{cpp_total}` votes\n" "*Not happy with the **__current score__**? Cast your vote with `/controverse`!*"),inline=False)
-    embed.add_field(
-        name="🤓 Nerd Stats",
-        value=(f"• **Restarts** since __launch:__ `{restart}`\n" f"• **Active** *servers:* `{nbServer}`"),inline=True,)
+    embed.add_field(name="🤓 Nerd Stats", value=(f"• **Restarts** since launch: `{restart}`\n" f"• **Active** servers: `{nbServer}` \n" f"• My **ping**: `{ping} ms`"),inline=True,)
     embed.add_field(name="📊 Coming Soon", value="• *Next stat will appear here*", inline=True)
+    url = "https://github.com/Yael-M-Code/My-discord-bot"
+    embed.add_field(name="⚙️ Me", value="*More infos on me and how I was made: *\n" "• My **name** is: *The Ring Discord Bot*\n" f"• If you *wanna* see **the code**, just __check__ my own [github repo]({url})", inline=False)
+
+    embed.set_thumbnail(url=botAvatar)
     now_hour = datetime.now().strftime("%H:%M")
     embed.set_footer(text=f"Live stats • Updated on request from {now_hour}")
     await ctx.respond(embed=embed)
@@ -341,9 +346,13 @@ async def on_member_join(member):
 
 restart = 0
 nbServer = 0
+ping = 0
+botAvatar = ""
 @bot.event
 async def on_ready():
     global restart
+    global ping
+    global botAvatar
     cursor.execute("SELECT restart FROM stats")
     row = cursor.fetchone()
     restart = row[0] if row and row[0] is not None else 0
@@ -356,6 +365,7 @@ async def on_ready():
     restart += 1
     cursor.execute("UPDATE stats SET restart = ?", (restart,))
     conn.commit()
+    botAvatar = bot.user.display_avatar.url
     await channel.send(f"This is my **{restart}** __restart__ and..")
     await channel.send(f"I'm __*ready*__ and __*online*__ with a latence of **{ping}** ms ")
 
