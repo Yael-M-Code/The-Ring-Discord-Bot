@@ -10,6 +10,7 @@ Here is the link to [use it](https://discord.com/oauth2/authorize?client_id=1573
 - Slash Commands: Every commands use `/` prefix, so you can enjoy the discord UI
 - Moderation: (un)Mute, (un)Ban, kick nad even more...
 - Server / User infos: Display avatar, roles, bot's ping, server statistics...
+- Also there is cool event such as when someone join or the bot get online
 
 ## Commands
 
@@ -26,12 +27,14 @@ Here is the link to [use it](https://discord.com/oauth2/authorize?client_id=1573
 -`/info user`: Display some infos (likeID, creation date..) of the person you choose (by default you)
 -`/info pong`: Display bot's latency in ms
 -`/info server`: Display some infos about the server you're in (owner, creation date, ID....)
+-`/info bot` : Display cool informations about the bot (hackatime stats, github repo, number of server..)
 
 
 ### Other
--`presentation`: An embed about some cool infos of the bot
--`ban_log`: Shows the log of all users banned.
--`embed_ticket`: An admin command to start the ticket system
+-`/presentation`: An embed about some cool infos of the bot
+-`/ban_log`: Shows the log of all users banned.
+-`/embed_ticket`: An admin command to start the ticket system
+-`/controverse`: A small, unuseful command for a question: Should I rewrite the bot in C++ or Rust (the data is store on a SQLite database)
 
 > [!WARNING]
 > The command using banlog is been reset each time the bot crash.

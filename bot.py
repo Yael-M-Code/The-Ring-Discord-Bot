@@ -19,16 +19,10 @@ cursor = conn.cursor()
 banlog = ""
 
 # Command Part
-@bot.slash_command(name="hackatime", description="some hackatime stats")
-async def hackatime(ctx):
-    r = requests.get(f"https://hackatime.hackclub.com/api/v1/users/Pouffffffff/project/Discord%20Bot").json()
-    seconds = r.get("total_seconds") or r.get("data", {}).get("total_seconds")
-    hour = round((seconds / 60) /60)
-    await ctx.respond(f"The total coding time is {hour} hours")
 
 @bot.slash_command(name ="presentation", description="Present who I am and what's my purpose")
 async def presentation(ctx):
-    embed = discord.Embed(title="This is my own presentation 🎤!", color=discord.Color.orange())
+    embed = discord.Embed(title="This is my own presentation 🎤!", color=discord.Color.dark_gold())
     embed.add_field(name="Who am I", value="I'm a simple ring, and a new discord bot made with ❤️") 
     embed.add_field(name="My purpose", value="To be fair with you, the goal of this bot is only improving my python. I found it very fun to make and really increase my skill, thank u HackClub! 🤖")
     embed.add_field(name="Who made it", value="My creator is a 15 (almost 16) y/o teenager in France, after switching language every 2 weeks: he found peace in python by learning complex notion with easy syntax!")
@@ -207,7 +201,7 @@ async def server(ctx):
         if i.bot == True:
             bots += 1
     humans = guild.member_count - bots
-    embed = discord.Embed(title=f"Information about **{guild.name}** ", description=guild.description, color=discord.Color.blurple())
+    embed = discord.Embed(title=f"Information about **{guild.name}** ", description=guild.description, color=discord.Color.dark_gold())
     owner: str
     if guild.owner:
         owner = guild.owner
@@ -260,15 +254,28 @@ async def bots(ctx):
     global nbServer
     global ping
     global botAvatar
-    embed = discord.Embed(title="🤖 Bot Information & Stats", description="Here is almost all infos you can have on the bot", color=discord.Color.blurple())
+    r = requests.get(f"https://hackatime.hackclub.com/api/v1/users/Pouffffffff/project/Discord%20Bot").json()
+    seconds = r.get("total_seconds") or r.get("data", {}).get("total_seconds")
+    hour = round((seconds / 60) /60)
+    language = r.get("languages") or r.get("data", {}).get("languages")
+    languages= ", ".join(language) if isinstance(language, list) else ", ".join(language.keys())
+    embed = discord.Embed(title="🤖 Bot Information & Stats", description="Here is almost all infos you can have on the bot", color=discord.Color.dark_gold())
     embed.add_field(
         name="⚔️ Rewrite Poll: Rust vs. C++",
         value=("Use `/controverse` to vote on which __language__ the bot should be *rewritten* in.\n" f"• **Rust:** `{rust_total}` votes\n" f"• **C++:** `{cpp_total}` votes\n" "*Not happy with the **__current score__**? Cast your vote with `/controverse`!*"),inline=False)
     embed.add_field(name="🤓 Nerd Stats", value=(f"• **Restarts** since launch: `{restart}`\n" f"• **Active** servers: `{nbServer}` \n" f"• My **ping**: `{ping} ms`"),inline=True,)
     embed.add_field(name="📊 Coming Soon", value="• *Next stat will appear here*", inline=True)
     url = "https://github.com/Yael-M-Code/My-discord-bot"
-    embed.add_field(name="⚙️ Me", value="*More infos on me and how I was made: *\n" "• My **name** is: *The Ring Discord Bot*\n" f"• If you *wanna* see **the code**, just __check__ my own [github repo]({url})", inline=False)
-
+    embed.add_field(
+    name="⚙️ Me",
+    value=(
+        "*More infos on me and how I was made:*\n"
+        "• My **name** is: *The Ring Discord Bot*\n"
+        f"• If you *wanna* see **the code**, just __check__ my own [github repo]({url})\n"
+        f"• The __**total coding**__ time is `{hour} hours`. And the __**languages/tools**__ used are: `{languages}`"
+    ),
+    inline=False,
+)
     embed.set_thumbnail(url=botAvatar)
     now_hour = datetime.now().strftime("%H:%M")
     embed.set_footer(text=f"Live stats • Updated on request from {now_hour}")
@@ -330,7 +337,7 @@ class TicketButton(discord.ui.View):
 @bot.slash_command(name="embed_ticket", description="ADMIN ONLY, ONLY for the ticket room", default_member_permissions=discord.Permissions(administrator=True))
 @commands.has_permissions(administrator=True)
 async def user(ctx):
-    embed = discord.Embed(title="Create a ticket", color=discord.Color.orange())
+    embed = discord.Embed(title="Create a ticket", color=discord.Color.dark_gold())
     await ctx.respond(view=TicketButton())
 
 
@@ -342,10 +349,51 @@ async def user(ctx):
 #EVENT PART
 
 @bot.event
-
 async def on_member_join(member):
+    current_invites = await member.guild.invites()
+
+    cursor.execute(
+        "SELECT code, uses FROM invite WHERE guild_id = ?",
+        (member.guild.id,),
+    )
+    previous_rows = cursor.fetchall()
+
+    if previous_rows:
+        old_uses_by_code = {code: uses for code, uses in previous_rows}
+        used_invite = None
+
+        for inv in current_invites:
+            old_uses = old_uses_by_code.get(inv.code)
+            if old_uses is not None and inv.uses > old_uses:
+                used_invite = inv
+                break
+
+        if used_invite:
+            print("Everything is good, the embed has been send (normally) in the channel")
+        else:
+            print(f"{member} has join, but there is something strange (Directly send a DM to the owner).")
+    else:
+        print(f"First time a member join: ({member}) : initialisation of the SQLite database.")
+
+    rows_to_insert = [
+        (
+            member.guild.id,
+            inv.code,
+            inv.uses,
+            inv.inviter.id if inv.inviter else None,
+        )
+        for inv in current_invites
+    ]
+
+    cursor.execute("DELETE FROM invite WHERE guild_id = ?", (member.guild.id,))
+    cursor.executemany(
+        "INSERT INTO invite (guild_id, code, uses, inviter_id) VALUES (?, ?, ?, ?)",
+        rows_to_insert,
+    )
+    conn.commit()
     embed = discord.Embed(title="A plane just land 🛩️", description="You saw that, an embed !", color=member.color)
     embed.add_field(name="Welcommeee", value=f"Welcome here {member.mention}, thank you for coming to {member.guild}")
+    embed.add_field(name="Infos on you invitation", value=f"You join with `https://discord.gg/{used_invite.code}`, it was **created** by __*{used_invite.inviter}*__, and was use **{used_invite.uses} times**")
     embed.set_thumbnail(url=member.display_avatar.url)
     await member.guild.system_channel.send(embed=embed)
 
@@ -358,6 +406,8 @@ async def on_ready():
     global restart
     global ping
     global botAvatar
+    global nbServer
+    nbServer = len(bot.guilds)
     cursor.execute("SELECT restart FROM stats")
     row = cursor.fetchone()
     restart = row[0] if row and row[0] is not None else 0
@@ -370,6 +420,9 @@ async def on_ready():
     restart += 1
     cursor.execute("UPDATE stats SET restart = ?", (restart,))
     conn.commit()
+
+# THe id of the server is ctx.guild.id, you have to add this id in the sql databse each time a member join AND when the bot launch: BUT ONLY IF IT ISN'T ACTUALLY IN THE DB
+
     botAvatar = bot.user.display_avatar.url
     await channel.send(f"This is my **{restart}** __restart__ and..")
     await channel.send(f"I'm __*ready*__ and __*online*__ with a latence of **{ping}** ms ")
