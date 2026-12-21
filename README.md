@@ -15,26 +15,26 @@ Here is the link to [use it](https://discord.com/oauth2/authorize?client_id=1573
 ## Commands
 
 ### `/moderation`
--`/moderation ban`: Ban someone and record this action in ban_log (check warning)
--`/moderation unban`: Unban someone, you need his ID, for that check /ban_log
--`/moderation mute`: Mute someone for x minutes 
--`/moderation unmute`: Unmute someone
--`/moderation kick`: Remove a user from your server
--`/moderation delete`: Delete the number of messages you choose (message for more than 2 weeks wouldn't delete)
+-`/moderation ban`: Ban someone and record this action in ban_log (check warning) <br>
+-`/moderation unban`: Unban someone, you need his ID, for that check /ban_log <br>
+-`/moderation mute`: Mute someone for x minutes <br>
+-`/moderation unmute`: Unmute someone <br>
+-`/moderation kick`: Remove a user from your server <br>
+-`/moderation delete`: Delete the number of messages you choose (message for more than 2 weeks wouldn't delete) <br>
 
 ### `/info`
--`/info avatar`: Display the avatar of the person you choose (by default you)
--`/info user`: Display some infos (likeID, creation date..) of the person you choose (by default you)
--`/info pong`: Display bot's latency in ms
--`/info server`: Display some infos about the server you're in (owner, creation date, ID....)
--`/info bot` : Display cool informations about the bot (hackatime stats, github repo, number of server..)
+-`/info avatar`: Display the avatar of the person you choose (by default you) <br>
+-`/info user`: Display some infos (likeID, creation date..) of the person you choose (by default you) <br>
+-`/info pong`: Display bot's latency in ms <br>
+-`/info server`: Display some infos about the server you're in (owner, creation date, ID....) <br>
+-`/info bot` : Display cool informations about the bot (hackatime stats, github repo, number of server..) <br>
 
 
 ### Other
--`/presentation`: An embed about some cool infos of the bot
--`/ban_log`: Shows the log of all users banned.
--`/embed_ticket`: An admin command to start the ticket system
--`/controverse`: A small, unuseful command for a question: Should I rewrite the bot in C++ or Rust (the data is store on a SQLite database)
+-`/presentation`: An embed about some cool infos of the bot <br>
+-`/ban_log`: Shows the log of all users banned. <br>
+-`/embed_ticket`: An admin command to start the ticket system <br>
+-`/controverse`: A small, unuseful command for a question: Should I rewrite the bot in C++ or Rust (the data is store on a SQLite database) <br>
 
 > [!WARNING]
 > The command using banlog is been reset each time the bot crash.
