@@ -7,7 +7,7 @@ from discord.ext import pages
 import sqlite3
 import asyncio
 from datetime import datetime
-import aiohttp
+import requests
 
 
 
@@ -21,17 +21,10 @@ banlog = ""
 # Command Part
 @bot.slash_command(name="hackatime", description="some hackatime stats")
 async def hackatime(ctx):
-    async with aiohttp.ClientSession() as session: 
-    await session.get(
-        "https://hackatime.hackclub.com/api/v1/users/Pouffffffff/project/Discord%20Bot",
-        params={
-          "start": "",
-          "end": "",
-          "start_date": "",
-          "end_date": ""
-        }
-    )
-    await ctx.respond(f"Total time to build me: , with this languages: ")
+    r = requests.get(f"https://hackatime.hackclub.com/api/v1/users/Pouffffffff/project/Discord%20Bot").json()
+    seconds = r.get("total_seconds") or r.get("data", {}).get("total_seconds")
+    hour = round((seconds / 60) /60)
+    await ctx.respond(f"The total coding time is {hour} hours")
 
 @bot.slash_command(name ="presentation", description="Present who I am and what's my purpose")
 async def presentation(ctx):
