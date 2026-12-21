@@ -19,7 +19,19 @@ cursor = conn.cursor()
 banlog = ""
 
 # Command Part
-
+@bot.slash_command(name="hackatime", description="some hackatime stats")
+async def hackatime(ctx):
+    async with aiohttp.ClientSession() as session: 
+    await session.get(
+        "https://hackatime.hackclub.com/api/v1/users/Pouffffffff/project/Discord%20Bot",
+        params={
+          "start": "",
+          "end": "",
+          "start_date": "",
+          "end_date": ""
+        }
+    )
+    await ctx.respond(f"Total time to build me: , with this languages: ")
 
 @bot.slash_command(name ="presentation", description="Present who I am and what's my purpose")
 async def presentation(ctx):
