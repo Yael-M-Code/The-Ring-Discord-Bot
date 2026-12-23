@@ -9,7 +9,8 @@ import asyncio
 from datetime import datetime
 import requests
 
-
+# TO LAUNCH THE BOT INSIDE NEXT CONTAINER: cd the_ring... git pull  ls tmux (if nothing tmux new -s bot if something tmux attach -t bot) source venv/bin/activate && python3 bot.py finish by Ctrl+B and D
+# git push GitHub (in order to have all the commit etc.. on github) git push origin main (in order to do git pull to update the nest container)
 
 load_dotenv("token.env")
 bot = discord.Bot(intents=discord.Intents.all())
