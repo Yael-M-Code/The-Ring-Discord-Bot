@@ -413,7 +413,7 @@ async def on_ready():
     restart = row[0] if row and row[0] is not None else 0
     cursor.execute("SELECT server FROM stats")
     row = cursor.fetchone()
-    nbServer = row[0] if row and row[0] is not None else 0
+    cursor.execute("UPDATE stats SET server = ?", (nbServer,))
     ping = round(bot.latency * 1000)
     channel = bot.get_channel(1573272525234774126)
     print(f"Bot: 🟢 I'm ready and online with a latence of {ping} ms ")
