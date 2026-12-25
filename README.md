@@ -1,12 +1,14 @@
 ![Banner of the discord bot The Ring, we can see a semi dark gray at background, a pretty big text that take all the middle if the picture ("The Ring") and at the center a Ring](Picture/LogoBanneer.png)
 # The Ring Discord bot
 
+The bot is now online 24/7, except if I'm debugging
+
 This is a small Discord bot using Python and Pycord library. The purpose of this project was to improve my python, it provides essentials moderation / informations commands
 
 Here is the link to [use it](https://discord.com/oauth2/authorize?client_id=1573044252684849242&permissions=8&integration_type=0&scope=bot+applications.commands)
 
 ## Features
-
+ 
 - Slash Commands: Every commands use `/` prefix, so you can enjoy the discord UI
 - Moderation: (un)Mute, (un)Ban, kick nad even more...
 - Server / User infos: Display avatar, roles, bot's ping, server statistics...
@@ -35,16 +37,7 @@ Here is the link to [use it](https://discord.com/oauth2/authorize?client_id=1573
 -`/ban_log`: Shows the log of all users banned. <br>
 -`/embed_ticket`: An admin command to start the ticket system <br>
 -`/controverse`: A small, unuseful command for a question: Should I rewrite the bot in C++ or Rust (the data is store on a SQLite database) <br>
-
-> [!WARNING]
-> The command using banlog is been reset each time the bot crash.
-
-> [!NOTE]
-> The bot isn't host because I wait my HackClub verification in order to acces HackClub Nest. Or spend my point on a raspberry pi hihihi
-
-If you want to try it yourself: install library from `requirements.txt`, also download and extract the code from the last release (V.1.0.0),  after that run bot.py with python3 bot.py (the bot should work like that locally) 
-
-For more info I recommend you the doc I'm writing...
+-`/configure`: Configure almost everything for the bot <br>
 
 ## Extra
 Thank you to use my bot at least one time hehe, it was really fun to build (and faster than I thought). My Python level is really different since the beginning of this project. Also it helps me learn basic for every project (remind me git, readme, .env file...)
