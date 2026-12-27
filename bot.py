@@ -8,6 +8,9 @@ import sqlite3
 import asyncio
 from datetime import datetime
 import requests
+from openrouter import OpenRouter
+
+
 
 # TO LAUNCH THE BOT INSIDE NEXT CONTAINER: cd the_ring... git pull  ls tmux (if nothing tmux new -s bot if something tmux attach -t bot) source venv/bin/activate && python3 bot.py finish by Ctrl+B and D
 # git push GitHub (in order to have all the commit etc.. on github) git push origin main (in order to do git pull to update the nest container)
@@ -15,9 +18,24 @@ import requests
 load_dotenv("token.env")
 bot = discord.Bot(intents=discord.Intents.all())
 token = os.getenv("TOKEN")
+aiToken = os.getenv("AI-TOKEN")
 conn = sqlite3.connect("database.db")
 cursor = conn.cursor()
 banlog = ""
+print(aiToken)
+client = OpenRouter(
+    api_key=aiToken,
+    server_url="https://ai.hackclub.com/proxy/v1",
+)
+response = client.chat.send(
+    model="qwen/qwen3-32b",
+    messages=[
+        {"role": "user", "content": "Tell me a joke."}
+    ],
+    stream=False,
+)
+
+print(response.choices[0].message.content)
 
 # Command Part
 
