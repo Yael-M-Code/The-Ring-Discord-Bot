@@ -22,20 +22,7 @@ aiToken = os.getenv("AI-TOKEN")
 conn = sqlite3.connect("database.db")
 cursor = conn.cursor()
 banlog = ""
-print(aiToken)
-client = OpenRouter(
-    api_key=aiToken,
-    server_url="https://ai.hackclub.com/proxy/v1",
-)
-response = client.chat.send(
-    model="qwen/qwen3-32b",
-    messages=[
-        {"role": "user", "content": "Tell me a joke."}
-    ],
-    stream=False,
-)
 
-print(response.choices[0].message.content)
 
 # Command Part
 
@@ -300,6 +287,32 @@ async def bots(ctx):
     now_hour = datetime.now().strftime("%H:%M")
     embed.set_footer(text=f"Live stats • Updated on request from {now_hour}")
     await ctx.respond(embed=embed)
+
+@bot.slash_command(name="hackatime-stats", description="display infos on the hackatime of someone")
+@discord.option("user", discord.Member, description="shows ")
+async def hackatimeStats(ctx, user: discord.Member):
+
+    #CHARGER LE CONTENUE DE DATABASE.DB
+    r = requests.get(f"https://hackatime.hackclub.com/api/v1/users/{hackatimeName}/stats").json()
+    time = r.get("data", {}).get("human_readable_total")
+    start = r.get("data", {}).get("start")
+    languages = r.get("data", {}).get("languages")
+    await ctx.respond("The user "+ +time+"        "+start)
+    await ctx.respond(languages)
+
+cursor.execute("SELECT * FROM hackatime")
+
+@bot.slash_command(name="hackatime", description="link your account with Hacktime")
+@discord.option("name", str, description="put your hackatime username here", required=True)
+async def hackatime(ctx, name:str):
+    await ctx.respond(f"You are {ctx.author.name} or {ctx.author.id} registered under {name}")
+    discordID = ctx.author.id
+    discordNAME = ctx.author.name
+    cursor.execute(
+        "INSERT INTO hackatime (discordID, discordName, hackatimeName) VALUES (?, ?, ?)", (discordID, discordNAME, name)
+    )
+    conn.commit()
+    
 
 
 #class configureButton(discord.ui.View):
