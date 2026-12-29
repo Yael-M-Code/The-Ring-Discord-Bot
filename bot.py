@@ -9,6 +9,7 @@ import asyncio
 from datetime import datetime
 import requests
 from openrouter import OpenRouter
+import random
 
 
 
@@ -23,6 +24,7 @@ aiToken = os.getenv("AI-TOKEN")
 conn = sqlite3.connect("database.db")
 cursor = conn.cursor()
 banlog = ""
+
 
 
 # Command Part
@@ -305,6 +307,12 @@ async def hackatimeStats(ctx, user: discord.Member):
         f"Total: **{time}** (since *{start}*)\n\n"
         f"`{language_text}`")
 
+@bot.slash_command(name="roll-dice", description="roll a dice with x number (defualt:8)")
+@discord.option("number", int, description="how many number you want, default 8", required=False)
+async def roll(ctx, number: int):
+    numbers = number or 8
+    dicedNumber = random.randint(1,numbers)
+    await ctx.respond(f"🎲 The dice chooses: **{dicedNumber}**")
 
 @bot.slash_command(name="hackatime", description="link your account with Hacktime")
 @discord.option("name", str, description="put your hackatime username here", required=True)
@@ -317,20 +325,21 @@ async def hackatime(ctx, name:str):
         "INSERT INTO hackatime (discordID, discordName, hackatimeName) VALUES (?, ?, ?)", (discordID, discordNAME, name)
     )
     conn.commit()
+
+@bot.slash_command(name="joke", description="ask AI a joke")
+@discord.option("theme", str, description="Add a theme for the joke", required=False)
+async def joke(ctx, theme: str):
+    await ctx.defer()
+    client = OpenRouter(api_key=aiToken, server_url="https://ai.hackclub.com/proxy/v1",)
+    themes = theme
+    response = client.chat.send(
+        model="openai/gpt-4o",
+        messages=[
+            {"role": "user", "content":f"tell me a joke about this subject, if this subject don't respect the ToS of discord of yours block it. If the next words isn't empty this is the theme: {themes}. And just say the joke, nothing else, so not the sentence before"}
+        ],
+    )
+    await ctx.respond(response.choices[0].message.content)
     
-
-
-#class configureButton(discord.ui.View):
-#    def __init__(self):
-#        super().__init__(timeout=None)
-#    async def conf(self, interaction):
-#        @discord.ui.button(label="Just a test", style=discord.ButtonStyle.orange, emoji="🪛")
-        
-
-#@bot.slash_command(name="configure", description="configure a lot of things about the server")
-#async def configure(ctx):
-#    embed = discord.Embed(title="⚙️ Configure your server", color=discord.Color.brown)
-#    await ctx.respond(view=configureButton()) 
 
 
 
