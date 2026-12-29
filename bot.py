@@ -14,6 +14,7 @@ from openrouter import OpenRouter
 
 # TO LAUNCH THE BOT INSIDE NEXT CONTAINER: cd the_ring... git pull  ls tmux (if nothing tmux new -s bot if something tmux attach -t bot) source venv/bin/activate && python3 bot.py finish by Ctrl+B and D
 # git push GitHub (in order to have all the commit etc.. on github) git push origin main (in order to do git pull to update the nest container)
+# To launch the bot in this terminal, first: source .venv/bin/activate after that everything is as normal
 
 load_dotenv("token.env")
 bot = discord.Bot(intents=discord.Intents.all())
@@ -291,20 +292,24 @@ async def bots(ctx):
 @bot.slash_command(name="hackatime-stats", description="display infos on the hackatime of someone")
 @discord.option("user", discord.Member, description="shows ")
 async def hackatimeStats(ctx, user: discord.Member):
-
-    #CHARGER LE CONTENUE DE DATABASE.DB
+    cursor.execute("SELECT discordID, discordName, hackatimeName FROM hackatime")
+    discordID, discordNAME, hackatimeName = cursor.fetchone()
     r = requests.get(f"https://hackatime.hackclub.com/api/v1/users/{hackatimeName}/stats").json()
     time = r.get("data", {}).get("human_readable_total")
     start = r.get("data", {}).get("start")
     languages = r.get("data", {}).get("languages")
-    await ctx.respond("The user "+ +time+"        "+start)
-    await ctx.respond(languages)
+    lines = [f"{item['name']}: {item['text']} ({item['percent']}%)" for item in languages]
+    language_text = "\n".join(lines)
+    await ctx.respond(
+        f"Here are the stats for <@{discordID}> or **{discordNAME}** under __Hackatime__ account `{hackatimeName}`:\n"
+        f"Total: **{time}** (since *{start}*)\n\n"
+        f"`{language_text}`")
 
-cursor.execute("SELECT * FROM hackatime")
 
 @bot.slash_command(name="hackatime", description="link your account with Hacktime")
 @discord.option("name", str, description="put your hackatime username here", required=True)
 async def hackatime(ctx, name:str):
+    cursor.execute("SELECT * FROM hackatime")
     await ctx.respond(f"You are {ctx.author.name} or {ctx.author.id} registered under {name}")
     discordID = ctx.author.id
     discordNAME = ctx.author.name
