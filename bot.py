@@ -302,6 +302,7 @@ async def ai(ctx):
     embed.add_field(name="`/joke` : ", value="I try my best to be funny, perhaps not everytime... lol.", inline=True)
     embed.add_field(name="`/ideas` : ", value="Help you to find ideas for anything you need.", inline=True)
     embed.add_field(name="`/sumarize` : ", value="Paste a paragraph or even more and let's the ai sumarize it for u", inline=True)
+    ctx.respond(embed=embed)
     
 @bot.slash_command(name="summarize", description="Let's the ai sumarizes your text")
 @discord.option("text", str, description="the text for the AI", required=True)
