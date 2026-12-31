@@ -299,9 +299,9 @@ async def ai(ctx):
     name = "ChatGPT"
     embed.add_field(name="🪪 Identity Card", value=f"My name is {name} and I'm precisely {model} \n I was made by {company}. Btw thanks to `ai.hackclub.com` for giving free api key for almost all models for free (Hackclub verified account needed)")
     embed.add_field(name="📌 Where I am", value=f"I'm used in different command such as", inline=False)
-    embed.add_field(name="`/joke` : ", description="I try my best to be funny, perhaps not everytime... lol.", inline=True)
-    embed.add_field(name="`/ideas` : ", description="Help you to find ideas for anything you need.", inline=True)
-    embed.add_field(name="`/sumarize` : ", description="Paste a paragraph or even more and let's the ai sumarize it for u", inline=True)
+    embed.add_field(name="`/joke` : ", value="I try my best to be funny, perhaps not everytime... lol.", inline=True)
+    embed.add_field(name="`/ideas` : ", value="Help you to find ideas for anything you need.", inline=True)
+    embed.add_field(name="`/sumarize` : ", value="Paste a paragraph or even more and let's the ai sumarize it for u", inline=True)
     
 @bot.slash_command(name="summarize", description="Let's the ai sumarizes your text")
 @discord.option("text", str, description="the text for the AI", required=True)
