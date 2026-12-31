@@ -293,6 +293,7 @@ async def bots(ctx):
 
 @info.command(name="ai", description="infos on the ai used for all the commands with")
 async def ai(ctx):
+    await ctx.defer()
     embed = discord.Embed(title="🤖 All infos about AI", description="On the actual AI used for the bot, from ai.hackclub.com", color = discord.Color.dark_gold())
     model = "GPT-4o"
     company = "OpenAI"
