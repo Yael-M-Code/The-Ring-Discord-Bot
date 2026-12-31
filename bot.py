@@ -291,6 +291,16 @@ async def bots(ctx):
     embed.set_footer(text=f"Live stats • Updated on request from {now_hour}")
     await ctx.respond(embed=embed)
 
+@info.command(name="ai", description="infos on the ai used for all the commands with")
+async def ai(ctx):
+    embed = discord.Embed(title="🤖 All infos about AI", description="On the actual AI used for the bot, from ai.hackclub.com", color = discord.Color.dark_gold())
+    model = "GPT-4o"
+    company = "OpenAI"
+    name = ChatGPT
+    embed.add_field(name="🪪 Identity Card", value=f"My name is {name} and I'm precisely {model} \n I was made by {company}. Btw thanks to `ai.hackclub.com` for giving free api key for almost all models for free (Hackclub verified account needed)")
+    
+    
+
 @bot.slash_command(name="hackatime-stats", description="display infos on the hackatime of someone")
 @discord.option("user", discord.Member, description="shows ")
 async def hackatimeStats(ctx, user: discord.Member):
@@ -340,6 +350,7 @@ async def joke(ctx, theme: str):
     )
     await ctx.respond(response.choices[0].message.content)
     
+
 
 
 
