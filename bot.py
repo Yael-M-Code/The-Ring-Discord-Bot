@@ -325,7 +325,7 @@ async def ideas(ctx, theme: str, number: int):
     await ctx.defer()
     client = OpenRouter(api_key=aiToken, server_url="https://ai.hackclub.com/proxy/v1",)
     themes = theme
-    numbers = numbers
+    numbers = number
     small = numbers / 3
     big = (numbers / 3) * 2
     response = client.chat.send(
