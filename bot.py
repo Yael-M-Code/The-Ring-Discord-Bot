@@ -298,8 +298,44 @@ async def ai(ctx):
     company = "OpenAI"
     name = ChatGPT
     embed.add_field(name="🪪 Identity Card", value=f"My name is {name} and I'm precisely {model} \n I was made by {company}. Btw thanks to `ai.hackclub.com` for giving free api key for almost all models for free (Hackclub verified account needed)")
+    embed.add_field(name="📌 Where I am", value=f"I'm used in different command such as", inline=False)
+    embed.add_field(name="`/joke` : ", description="I try my best to be funny, perhaps not everytime... lol.", inline=True)
+    embed.add_field(name="`/ideas` : ", description="Help you to find ideas for anything you need.", inline=True)
+    embed.add_field(name="`/sumarize` : ", description="Paste a paragraph or even more and let's the ai sumarize it for u", inline=True)
     
-    
+@bot.slash_command(name="summarize", description="Let's the ai sumarizes your text")
+@discord.option("text", str, description="the text for the AI", required=True)
+async def summarize(ctx, text: str):
+    await ctx.defer()
+    client = OpenRouter(api_key=aiToken, server_url="https://ai.hackclub.com/proxy/v1",)
+    texts = text
+    response = client.chat.send(
+        model="openai/gpt-4o",
+        messages=[
+            {"role": "user", "content":f"summarize me this text: {texts}.this is the end of the text. if this doesn't respest any ToS or just the common sense, pls tell it to the user.try to be the more precise but still clearful possible"}
+        ],
+    )
+    await ctx.respond(response.choices[0].message.content)
+
+
+@bot.slash_command(name="ideas", description="Ask the ai to give you somes ideas about anything")
+@discord.option("theme", str, description="what ideas do you need ?", required=True)
+@discord.option("number", int, description="How many ideas do you want", required=True)
+async def ideas(ctx, theme: str, number: int):
+    await ctx.defer()
+    client = OpenRouter(api_key=aiToken, server_url="https://ai.hackclub.com/proxy/v1",)
+    themes = theme
+    numbers = numbers
+    small = numbers / 3
+    big = (numbers / 3) * 2
+    response = client.chat.send(
+        model="openai/gpt-4o",
+        messages=[
+            {"role": "user", "content":f"give me {numbers} ideas about {themes}, if this doesn't respest any ToS or just the common sense, pls tell it to the user. Give {big} realistic ideas and {small} more extravagant"}
+        ],
+    )
+    await ctx.respond(response.choices[0].message.content)
+
 
 @bot.slash_command(name="hackatime-stats", description="display infos on the hackatime of someone")
 @discord.option("user", discord.Member, description="shows ")
@@ -345,7 +381,7 @@ async def joke(ctx, theme: str):
     response = client.chat.send(
         model="openai/gpt-4o",
         messages=[
-            {"role": "user", "content":f"tell me a joke about this subject, if this subject don't respect the ToS of discord of yours block it. If the next words isn't empty this is the theme: {themes}. And just say the joke, nothing else, so not the sentence before"}
+            {"role": "user", "content":f"tell me a joke, if this subject don't respect the ToS of discord of yours block it. If the next words isn't empty this is the theme: {themes}. And just say the joke, nothing else, so not the sentence before"}
         ],
     )
     await ctx.respond(response.choices[0].message.content)
